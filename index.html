@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FITNERY</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css&quot; rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"&gt;
+
+<!-- Google Fonts: Kanit -->
+<link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+<link rel="preconnect" href="https://fonts.gstatic.com&quot; crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap&quot; rel="stylesheet">
+
+<!-- Custom CSS -->
+<style>
+body {
+font-family: 'Kanit', sans-serif;
+background-color: #f0f2f5; /* Light grey background */
+}
+
+/* Theme Colors */
+:root {
+--primary-color: #8A2BE2; /* BlueViolet */
+--secondary-color: #FF69B4; /* HotPink */
+--accent-color: #00BFFF; /* DeepSkyBlue */
+--light-color: #FFFFFF;
+--dark-color: #333;
+}
+
+.navbar-custom {
+background-color: var(--primary-color);
+}
+
+.btn-primary {
+background-color: var(--primary-color);
+border-color: var(--primary-color);
+}
+.btn-primary:hover {
+background-color: #7a1fcf;
+border-color: #7a1fcf;
+}
+
+.btn-secondary {
+background-color: var(--secondary-color);
+border-color: var(--secondary-color);
+}
+.btn-secondary:hover {
+background-color: #f055a4;
+border-color: #f055a4;
+}
+
+.card {
+border: none;
+border-radius: 1rem;
+box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+transition: transform 0.2s;
+}
+.card:hover {
+transform: translateY(-5px);
+}
+
+.card-header {
+background-color: var(--accent-color);
+color: var(--light-color);
+border-top-left-radius: 1rem;
+border-top-right-radius: 1rem;
+font-weight: 500;
+}
+
+.auth-container {
+max-width: 450px;
+margin: 5rem auto;
+padding: 2rem;
+background: var(--light-color);
+border-radius: 1rem;
+box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+}
+
+/* Hide sections by default */
+#profile-section, #dashboard-section, #loading-indicator {
+display: none;
+}
+
+.offcanvas-custom {
+background-color: var(--primary-color);
+color: var(--light-color);
+}
+.offcanvas-header {
+border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+.offcanvas-body .list-group-item {
+background-color: transparent;
+color: var(--light-color);
+border: none;
+}
+.offcanvas-body .list-group-item strong {
+color: #f0f2f5;
+}
+
+.loader {
+border: 8px solid #f3f3f3;
+border-radius: 50%;
+border-top: 8px solid var(--primary-color);
+width: 60px;
+height: 60px;
+animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom shadow-sm" id="navbar">
+<div class="container">
+<a class="navbar-brand fw-bold" href="#"><i class="bi bi-heart-pulse-fill"></i> FITNERY</a>
+<button id="user-menu-button" class="btn btn-outline-light d-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#userOffcanvas" aria-controls="userOffcanvas">
+<i class="bi bi-list"></i>
+</button>
+</div>
+</nav>
+
+<!-- User Offcanvas Menu -->
+<div class="offcanvas offcanvas-end offcanvas-custom" tabindex="-1" id="userOffcanvas" aria-labelledby="userOffcanvasLabel">
+<div class="offcanvas-header">
+<h5 id="userOffcanvasLabel">ข้อมูลผู้ใช้</h5>
+<button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+</div>
+<div class="offcanvas-body">
+<div id="user-info-display">
+<!-- User data will be populated here by JavaScript -->
+</div>
+<button id="edit-profile-button" class="btn btn-light w-100 mt-3"><i class="bi bi-pencil-square"></i> แก้ไขข้อมูลส่วนตัว</button>
+<button id="logout-button" class="btn btn-danger w-100 mt-2">ออกจากระบบ</button>
+</div>
+</div>
+
+<div class="container">
+<!-- Loading Indicator -->
+<div id="loading-indicator" class="d-flex justify-content-center align-items-center" style="height: 80vh;">
+<div class="loader"></div>
+</div>
+
+<!-- Login Section -->
+<section id="login-section">
+<div class="auth-container">
+<h2 class="text-center mb-4">เข้าสู่ระบบ</h2>
+<form id="login-form">
+<div class="mb-3">
+<label for="login-email" class="form-label">อีเมล</label>
+<input type="email" class="form-control" id="login-email" required>
+</div>
+<div class="mb-3">
+<label for="login-password" class="form-label">รหัสผ่าน</label>
+<input type="password" class="form-control" id="login-password" required>
+</div>
+<button type="submit" class="btn btn-primary w-100">เข้าสู่ระบบ</button>
+<p class="text-center mt-3">
+ยังไม่มีบัญชี? <a href="#" id="show-register">สมัครสมาชิก</a>
+</p>
+</form>
+</div>
+</section>
+
+<!-- Register Section -->
+<section id="register-section" style="display: none;">
+<div class="auth-container">
+<h2 class="text-center mb-4">สมัครสมาชิก</h2>
+<form id="register-form">
+<div class="mb-3">
+<label for="register-email" class="form-label">อีเมล</label>
+<input type="email" class="form-control" id="register-email" required>
+</div>
+<div class="mb-3">
+<label for="register-password" class="form-label">รหัสผ่าน</label>
+<input type="password" class="form-control" id="register-password" required>
+</div>
+<button type="submit" class="btn btn-primary w-100">สมัครสมาชิก</button>
+<p class="text-center mt-3">
+มีบัญชีแล้ว? <a href="#" id="show-login">เข้าสู่ระบบ</a>
+</p>
+</form>
+</div>
+</section>
+
+<!-- Profile Form Section -->
+<section id="profile-section" class="py-5">
+<div class="row justify-content-center">
+<div class="col-lg-8">
+<div class="card">
+<div class="card-header">
+<h3 class="mb-0" id="profile-form-title">กรอกข้อมูลส่วนตัว</h3>
+</div>
+<div class="card-body p-4">
+<p class="text-muted">กรุณากรอกข้อมูลให้ครบถ้วนเพื่อรับคำแนะนำที่เหมาะสมกับคุณ</p>
+<form id="profile-form">
+<div class="row">
+<div class="col-md-6 mb-3">
+<label for="first-name" class="form-label">ชื่อ</label>
+<input type="text" class="form-control" id="first-name" required>
+</div>
+<div class="col-md-6 mb-3">
+<label for="last-name" class="form-label">นามสกุล</label>
+<input type="text" class="form-control" id="last-name" required>
+</div>
+</div>
+<div class="mb-3">
+<label for="national-id" class="form-label">เลขบัตรประชาชน</label>
+<input type="text" class="form-control" id="national-id" pattern="\d{13}" title="กรุณากรอกเลขบัตรประชาชน 13 หลัก" required>
+</div>
+<div class="mb-3">
+<label for="address" class="form-label">ที่อยู่</label>
+<textarea class="form-control" id="address" rows="3" required></textarea>
+</div>
+<div class="row">
+<div class="col-md-6 mb-3">
+<label for="gender" class="form-label">เพศ</label>
+<select class="form-select" id="gender" required>
+<option value="" selected disabled>-- เลือกเพศ --</option>
+<option value="male">ชาย</option>
+<option value="female">หญิง</option>
+</select>
+</div>
+<div class="col-md-6 mb-3" id="menstrual-date-container" style="display: none;">
+<label for="menstrual-date" class="form-label">วันที่ประจำเดือนมาล่าสุด</label>
+<input type="date" class="form-control" id="menstrual-date">
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 mb-3">
+<label for="dob" class="form-label">วันเดือนปีเกิด</label>
+<input type="date" class="form-control" id="dob" required>
+</div>
+<div class="col-md-6 mb-3">
+<label for="age" class="form-label">อายุ (ปี)</label>
+<input type="number" class="form-control" id="age" readonly>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 mb-3">
+<label for="weight" class="form-label">น้ำหนัก (กก.)</label>
+<input type="number" step="0.1" class="form-control" id="weight" required>
+</div>
+<div class="col-md-6 mb-3">
+<label for="height" class="form-label">ส่วนสูง (ซม.)</label>
+<input type="number" class="form-control" id="height" required>
+</div>
+</div>
+<div class="mb-3">
+<label class="form-label">สัดส่วนร่างกาย (ซม.)</label>
+<div class="input-group">
+<span class="input-group-text">อก</span>
+<input type="number" class="form-control" id="chest">
+<span class="input-group-text">เอว</span>
+<input type="number" class="form-control" id="waist">
+<span class="input-group-text">สะโพก</span>
+<input type="number" class="form-control" id="hips">
+</div>
+</div>
+<div class="mb-3">
+<label for="conditions" class="form-label">โรคประจำตัว (ถ้ามี, คั่นด้วยจุลภาค ,)</label>
+<input type="text" class="form-control" id="conditions">
+</div>
+<div class="mb-3">
+<label for="history" class="form-label">โรคที่เคยเป็น (ถ้ามี, คั่นด้วยจุลภาค ,)</label>
+<input type="text" class="form-control" id="history">
+</div>
+<div class="mb-3">
+<label for="allergies" class="form-label">อาหาร/ยาที่แพ้ (ถ้ามี, คั่นด้วยจุลภาค ,)</label>
+<input type="text" class="form-control" id="allergies">
+</div>
+<div class="mb-3">
+<label for="exercise" class="form-label">การออกกำลังกาย (ครั้ง/สัปดาห์)</label>
+<input type="number" class="form-control" id="exercise" required>
+</div>
+<button type="submit" class="btn btn-primary w-100">บันทึกข้อมูล</button>
+<button type="button" id="cancel-edit-button" class="btn btn-secondary w-100 mt-2" style="display: none;">ยกเลิก</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Dashboard Section -->
+<section id="dashboard-section" class="py-5">
+<h2 class="mb-4">แดชบอร์ดสุขภาพของคุณ</h2>
+<div class="row g-4">
+<!-- BMI Card -->
+<div class="col-md-6 col-lg-4">
+<div class="card h-100">
+<div class="card-header"><i class="bi bi-calculator"></i> ดัชนีมวลกาย (BMI)</div>
+<div class="card-body text-center">
+<h3 id="bmi-value" class="display-4 fw-bold">0.0</h3>
+<p id="bmi-category" class="fs-5">--</p>
+</div>
+</div>
+</div>
+
+<!-- BMR Card -->
+<div class="col-md-6 col-lg-4">
+<div class="card h-100">
+<div class="card-header"><i class="bi bi-fire"></i> พลังงานที่ต้องการต่อวัน (BMR)</div>
+<div class="card-body text-center">
+<h3 id="bmr-value" class="display-4 fw-bold">0</h3>
+<p class="fs-5">แคลอรี่/วัน</p>
+</div>
+</div>
+</div>
+
+<!-- Exercise Stats Card -->
+<div class="col-md-12 col-lg-4">
+<div class="card h-100">
+<div class="card-header d-flex justify-content-between align-items-center">
+<span><i class="bi bi-graph-up"></i> สถิติการออกกำลังกาย</span>
+<button id="edit-exercise-button" class="btn btn-light btn-sm"><i class="bi bi-pencil"></i></button>
+</div>
+<div class="card-body text-center">
+<p class="fs-5">คุณออกกำลังกาย</p>
+<h3 id="exercise-freq" class="display-4 fw-bold">0</h3>
+<p class="fs-5">ครั้ง/สัปดาห์</p>
+</div>
+</div>
+</div>
+
+<!-- Food Recommendations -->
+<div class="col-lg-6">
+<div class="card">
+<div class="card-header"><i class="bi bi-egg-fried"></i> คำแนะนำด้านอาหาร</div>
+<div class="card-body">
+<h5 class="card-title">อาหารที่เหมาะสม</h5>
+<p id="food-recommendation">...</p>
+<h5 class="card-title mt-3">อาหารว่างและเครื่องดื่ม</h5>
+<p id="snack-recommendation">...</p>
+</div>
+</div>
+</div>
+
+<!-- Exercise Recommendations -->
+<div class="col-lg-6">
+<div class="card">
+<div class="card-header"><i class="bi bi-bicycle"></i> คำแนะนำการออกกำลังกาย</div>
+<div class="card-body">
+<h5 class="card-title">วิธีการออกกำลังกายที่ถูกต้อง</h5>
+<p id="exercise-recommendation">...</p>
+</div>
+</div>
+</div>
+
+<!-- Health Care -->
+<div class="col-lg-12">
+<div class="card">
+<div class="card-header"><i class="bi bi-shield-check"></i> การดูแลสุขภาพทั่วไป</div>
+<div class="card-body">
+<p id="health-care-recommendation">...</p>
+</div>
+</div>
+</div>
+
+<!-- Hospitals & Emergency -->
+<div class="col-lg-12">
+<div class="card">
+<div class="card-header"><i class="bi bi-hospital"></i> สถานพยาบาลและเหตุฉุกเฉิน</div>
+<div class="card-body">
+<div class="d-grid gap-2 d-md-flex justify-content-md-start">
+<a id="nearby-hospitals-link" href="#" target="_blank" class="btn btn-primary"><i class="bi bi-geo-alt-fill"></i> ค้นหาโรงพยาบาลใกล้ฉัน</a>
+</div>
+<hr>
+<h5>เบอร์โทรฉุกเฉิน:</h5>
+<ul class="list-group list-group-flush">
+<li class="list-group-item"><strong>เจ็บป่วยฉุกเฉิน (ทั่วประเทศ):</strong> 1669</li>
+<li class="list-group-item"><strong>เหตุด่วนเหตุร้าย (ตำรวจ):</strong> 191</li>
+<li class="list-group-item"><strong>เหตุไฟไหม้:</strong> 199</li>
+<li class="list-group-item"><strong>ตำรวจท่องเที่ยว:</strong> 1155</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<!-- Edit Exercise Modal -->
+<div class="modal fade" id="exerciseModal" tabindex="-1" aria-labelledby="exerciseModalLabel" aria-hidden="true">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title" id="exerciseModalLabel">แก้ไขสถิติการออกกำลังกาย</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+<form id="exercise-modal-form">
+<div class="mb-3">
+<label for="modal-exercise-input" class="form-label">จำนวนครั้งที่ออกกำลังกายต่อสัปดาห์</label>
+<input type="number" class="form-control" id="modal-exercise-input" required>
+</div>
+</form>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+<button type="button" id="save-exercise-changes" class="btn btn-primary">บันทึก</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script&gt;
+
+<!-- Firebase SDKs -->
+<script type="module">
+// Import functions from the Firebase SDKs
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js&quot;;
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js&quot;;
+import { getDatabase, ref, set, onValue, get, update } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js&quot;;
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+apiKey: "AIzaSyBsS6Ub0okV7qv6MJES6U8HZaZOiGViwVk",
+authDomain: "jame-12b10.firebaseapp.com",
+databaseURL: "https://jame-12b10-default-rtdb.asia-southeast1.firebasedatabase.app&quot;,
+projectId: "jame-12b10",
+storageBucket: "jame-12b10.appspot.com", // Corrected storage bucket URL
+messagingSenderId: "2476067332",
+appId: "1:2476067332:web:263e1b1333c021c6284351",
+measurementId: "G-2WD69LT3D7"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+// --- Global Variables ---
+let currentUserData = null;
+const exerciseModal = new bootstrap.Modal(document.getElementById('exerciseModal'));
+
+// --- DOM Elements ---
+const loadingIndicator = document.getElementById('loading-indicator');
+const loginSection = document.getElementById('login-section');
+const registerSection = document.getElementById('register-section');
+const profileSection = document.getElementById('profile-section');
+const dashboardSection = document.getElementById('dashboard-section');
+const userMenuButton = document.getElementById('user-menu-button');
+const editProfileButton = document.getElementById('edit-profile-button');
+const cancelEditButton = document.getElementById('cancel-edit-button');
+const editExerciseButton = document.getElementById('edit-exercise-button');
+const saveExerciseChangesButton = document.getElementById('save-exercise-changes');
+
+// --- UI Navigation ---
+const showRegisterLink = document.getElementById('show-register');
+const showLoginLink = document.getElementById('show-login');
+
+showRegisterLink.addEventListener('click', (e) => {
+e.preventDefault();
+loginSection.style.display = 'none';
+registerSection.style.display = 'block';
+});
+
+showLoginLink.addEventListener('click', (e) => {
+e.preventDefault();
+registerSection.style.display = 'none';
+loginSection.style.display = 'block';
+});
+
+// --- Functions to show/hide sections ---
+function showSection(section) {
+loadingIndicator.style.display = 'none';
+loginSection.style.display = 'none';
+registerSection.style.display = 'none';
+profileSection.style.display = 'none';
+dashboardSection.style.display = 'none';
+userMenuButton.classList.add('d-none');
+
+if (section) {
+section.style.display = 'block';
+}
+if (section === dashboardSection) {
+userMenuButton.classList.remove('d-none');
+}
+}
+
+// --- Authentication Logic ---
+onAuthStateChanged(auth, user => {
+if (user) {
+// User is signed in. Check if they have a profile.
+const userProfileRef = ref(db, 'users/' + user.uid);
+get(userProfileRef).then((snapshot) => {
+if (snapshot.exists()) {
+// Profile exists, show dashboard
+showSection(dashboardSection);
+loadDashboardData(user.uid);
+} else {
+// No profile, show profile form
+document.getElementById('profile-form-title').textContent = 'กรอกข้อมูลส่วนตัว';
+cancelEditButton.style.display = 'none';
+showSection(profileSection);
+}
+}).catch((error) => {
+console.error("Error checking user profile:", error);
+alert("เกิดข้อผิดพลาดในการตรวจสอบข้อมูลโปรไฟล์");
+showSection(loginSection);
+});
+} else {
+// User is signed out.
+currentUserData = null;
+showSection(loginSection);
+}
+});
+
+// Registration
+const registerForm = document.getElementById('register-form');
+registerForm.addEventListener('submit', (e) => {
+e.preventDefault();
+const email = document.getElementById('register-email').value;
+const password = document.getElementById('register-password').value;
+
+loadingIndicator.style.display = 'flex';
+registerSection.style.display = 'none';
+
+createUserWithEmailAndPassword(auth, email, password)
+.then((userCredential) => {
+console.log('User registered:', userCredential.user);
+})
+.catch((error) => {
+alert(`สมัครสมาชิกไม่สำเร็จ: ${error.message}`);
+showSection(registerSection);
+});
+});
+
+// Login
+const loginForm = document.getElementById('login-form');
+loginForm.addEventListener('submit', (e) => {
+e.preventDefault();
+const email = document.getElementById('login-email').value;
+const password = document.getElementById('login-password').value;
+
+loadingIndicator.style.display = 'flex';
+loginSection.style.display = 'none';
+
+signInWithEmailAndPassword(auth, email, password)
+.then((userCredential) => {
+console.log('User logged in:', userCredential.user);
+})
+.catch((error) => {
+alert(`เข้าสู่ระบบไม่สำเร็จ: ${error.message}`);
+showSection(loginSection);
+});
+});
+
+// Logout
+const logoutButton = document.getElementById('logout-button');
+logoutButton.addEventListener('click', () => {
+signOut(auth).then(() => {
+console.log('User signed out');
+}).catch((error) => {
+alert(`เกิดข้อผิดพลาดในการออกจากระบบ: ${error.message}`);
+});
+});
+
+// --- Profile Form Logic ---
+const genderSelect = document.getElementById('gender');
+const menstrualContainer = document.getElementById('menstrual-date-container');
+genderSelect.addEventListener('change', () => {
+if (genderSelect.value === 'female') {
+menstrualContainer.style.display = 'block';
+} else {
+menstrualContainer.style.display = 'none';
+}
+});
+
+const dobInput = document.getElementById('dob');
+const ageInput = document.getElementById('age');
+dobInput.addEventListener('change', () => {
+if(dobInput.value) {
+const birthDate = new Date(dobInput.value);
+const today = new Date();
+let age = today.getFullYear() - birthDate.getFullYear();
+const m = today.getMonth() - birthDate.getMonth();
+if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+age--;
+}
+ageInput.value = age;
+}
+});
+
+const profileForm = document.getElementById('profile-form');
+profileForm.addEventListener('submit', (e) => {
+e.preventDefault();
+const user = auth.currentUser;
+if (user) {
+const userProfile = {
+firstName: document.getElementById('first-name').value,
+lastName: document.getElementById('last-name').value,
+nationalId: document.getElementById('national-id').value,
+address: document.getElementById('address').value,
+gender: document.getElementById('gender').value,
+menstrualDate: document.getElementById('menstrual-date').value,
+dob: document.getElementById('dob').value,
+age: parseInt(document.getElementById('age').value),
+weight: parseFloat(document.getElementById('weight').value),
+height: parseFloat(document.getElementById('height').value),
+measurements: {
+chest: document.getElementById('chest').value,
+waist: document.getElementById('waist').value,
+hips: document.getElementById('hips').value,
+},
+conditions: document.getElementById('conditions').value,
+history: document.getElementById('history').value,
+allergies: document.getElementById('allergies').value,
+exercise: parseInt(document.getElementById('exercise').value),
+email: user.email
+};
+
+set(ref(db, 'users/' + user.uid), userProfile)
+.then(() => {
+alert('บันทึกข้อมูลสำเร็จ!');
+showSection(dashboardSection);
+})
+.catch((error) => {
+alert(`เกิดข้อผิดพลาดในการบันทึกข้อมูล: ${error.message}`);
+});
+}
+});
+
+// --- Edit Profile ---
+editProfileButton.addEventListener('click', () => {
+if (currentUserData) {
+document.getElementById('profile-form-title').textContent = 'แก้ไขข้อมูลส่วนตัว';
+populateProfileForm(currentUserData);
+cancelEditButton.style.display = 'block';
+const offcanvas = bootstrap.Offcanvas.getInstance(document.getElementById('userOffcanvas'));
+offcanvas.hide();
+showSection(profileSection);
+}
+});
+
+cancelEditButton.addEventListener('click', () => {
+showSection(dashboardSection);
+});
+
+function populateProfileForm(data) {
+document.getElementById('first-name').value = data.firstName || '';
+document.getElementById('last-name').value = data.lastName || '';
+document.getElementById('national-id').value = data.nationalId || '';
+document.getElementById('address').value = data.address || '';
+document.getElementById('gender').value = data.gender || '';
+if (data.gender === 'female') {
+menstrualContainer.style.display = 'block';
+document.getElementById('menstrual-date').value = data.menstrualDate || '';
+} else {
+menstrualContainer.style.display = 'none';
+}
+document.getElementById('dob').value = data.dob || '';
+document.getElementById('age').value = data.age || '';
+document.getElementById('weight').value = data.weight || '';
+document.getElementById('height').value = data.height || '';
+if(data.measurements) {
+document.getElementById('chest').value = data.measurements.chest || '';
+document.getElementById('waist').value = data.measurements.waist || '';
+document.getElementById('hips').value = data.measurements.hips || '';
+}
+document.getElementById('conditions').value = data.conditions || '';
+document.getElementById('history').value = data.history || '';
+document.getElementById('allergies').value = data.allergies || '';
+document.getElementById('exercise').value = data.exercise || '';
+}
+
+// --- Dashboard Logic ---
+function loadDashboardData(userId) {
+const userProfileRef = ref(db, 'users/' + userId);
+
+onValue(userProfileRef, (snapshot) => {
+const data = snapshot.val();
+if (data) {
+currentUserData = data; // Store data globally
+updateDashboardUI(data);
+updateUserMenu(data);
+}
+});
+}
+
+function updateDashboardUI(data) {
+const heightM = data.height / 100;
+const bmi = data.weight / (heightM * heightM);
+document.getElementById('bmi-value').textContent = bmi.toFixed(1);
+
+let bmiCategory = '';
+if (bmi < 18.5) bmiCategory = 'น้ำหนักน้อยกว่าเกณฑ์';
+else if (bmi < 23) bmiCategory = 'สมส่วน';
+else if (bmi < 25) bmiCategory = 'น้ำหนักเกิน';
+else if (bmi < 30) bmiCategory = 'โรคอ้วนระดับที่ 1';
+else bmiCategory = 'โรคอ้วนระดับที่ 2';
+document.getElementById('bmi-category').textContent = bmiCategory;
+
+let bmr = 0;
+if (data.gender === 'male') {
+bmr = 66.5 + (13.75 * data.weight) + (5.003 * data.height) - (6.75 * data.age);
+} else {
+bmr = 655.1 + (9.563 * data.weight) + (1.850 * data.height) - (4.676 * data.age);
+}
+document.getElementById('bmr-value').textContent = Math.round(bmr);
+document.getElementById('exercise-freq').textContent = data.exercise;
+generateRecommendations(data, bmi, bmr);
+const mapsLink = `https://www.google.com/maps/search/hospitals+near/${encodeURIComponent(data.address)}`;
+document.getElementById('nearby-hospitals-link').href = mapsLink;
+}
+
+function updateUserMenu(data) {
+const userInfoContainer = document.getElementById('user-info-display');
+userInfoContainer.innerHTML = `
+<ul class="list-group">
+<li class="list-group-item"><strong>ชื่อ:</strong> ${data.firstName} ${data.lastName}</li>
+<li class="list-group-item"><strong>อีเมล:</strong> ${data.email}</li>
+<li class="list-group-item"><strong>อายุ:</strong> ${data.age} ปี</li>
+<li class="list-group-item"><strong>น้ำหนัก:</strong> ${data.weight} กก.</li>
+<li class="list-group-item"><strong>ส่วนสูง:</strong> ${data.height} ซม.</li>
+</ul>
+`;
+}
+
+// --- Edit Exercise Logic ---
+editExerciseButton.addEventListener('click', () => {
+if (currentUserData) {
+document.getElementById('modal-exercise-input').value = currentUserData.exercise;
+exerciseModal.show();
+}
+});
+
+saveExerciseChangesButton.addEventListener('click', () => {
+const newExerciseValue = document.getElementById('modal-exercise-input').value;
+const user = auth.currentUser;
+
+if (user && newExerciseValue !== '') {
+const userProfileRef = ref(db, 'users/' + user.uid);
+update(userProfileRef, {
+exercise: parseInt(newExerciseValue)
+}).then(() => {
+alert('อัปเดตข้อมูลการออกกำลังกายสำเร็จ!');
+exerciseModal.hide();
+}).catch((error) => {
+alert('เกิดข้อผิดพลาด: ' + error.message);
+});
+}
+});
+
+function generateRecommendations(data, bmi, bmr) {
+let foodRec = 'ควรทานอาหารให้ครบ 5 หมู่ เน้นโปรตีน ผัก และผลไม้ ';
+if (bmi > 23) {
+foodRec += 'ลดอาหารประเภทแป้ง ของทอด และของหวาน ';
+}
+if (data.age > 50) {
+foodRec += 'เสริมแคลเซียมและวิตามินดี ';
+}
+foodRec += `ควรได้รับพลังงานประมาณ ${Math.round(bmr)} - ${Math.round(bmr) + 300} แคลอรี่ต่อวัน`;
+document.getElementById('food-recommendation').textContent = foodRec;
+
+let snackRec = 'ผลไม้สด, โยเกิร์ตรสธรรมชาติ, ถั่วต่างๆ (ไม่ใส่เกลือ), น้ำเปล่า, นมจืด';
+if (bmi > 23) {
+snackRec = 'หลีกเลี่ยงน้ำอัดลม, ชานมไข่มุก, ขนมกรุบกรอบ และเบเกอรี่';
+}
+document.getElementById('snack-recommendation').textContent = snackRec;
+
+let exerciseRec = '';
+if (data.exercise < 3) {
+exerciseRec += 'ควรเริ่มต้นด้วยการออกกำลังกายเบาๆ เช่น เดินเร็ว, โยคะ, หรือปั่นจักรยาน อย่างน้อย 3-4 วันต่อสัปดาห์ ครั้งละ 30 นาที ';
+} else {
+exerciseRec += 'คุณทำได้ดีมาก! ลองเพิ่มการออกกำลังกายแบบเวทเทรนนิ่งเพื่อสร้างกล้ามเนื้อ 2 วันต่อสัปดาห์ ';
+}
+if (bmi > 25) {
+exerciseRec += 'เน้นการออกกำลังกายแบบคาร์ดิโอ เช่น วิ่งเหยาะๆ ว่ายน้ำ เพื่อช่วยเผาผลาญไขมัน ';
+}
+if (data.age > 60) {
+exerciseRec += 'ควรเน้นการออกกำลังกายที่ช่วยเรื่องการทรงตัว เช่น รำไทเก็ก เพื่อป้องกันการล้ม';
+}
+document.getElementById('exercise-recommendation').textContent = exerciseRec;
+
+let healthCareRec = 'ดื่มน้ำให้เพียงพออย่างน้อยวันละ 8 แก้ว, นอนหลับพักผ่อน 7-8 ชั่วโมง, จัดการความเครียด และตรวจสุขภาพประจำปี';
+document.getElementById('health-care-recommendation').textContent = healthCareRec;
+}
+
+</script>
+</body>
+</html>
